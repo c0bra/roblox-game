@@ -78,7 +78,7 @@ Every build and editor chart run checks the four instrument stems independently.
 | Instrument | Evidence for a recovered note |
 | --- | --- |
 | Bass | pYIN detects a low note on a filtered, octave-raised copy. At least 100 ms of bass energy must support the pitch detection on the original clock. A separate onset pass detects repeated plucks, checking for periodic low-frequency energy just after each attack. |
-| Guitar | The QM onset detector checks the stem and a temporary copy with locally balanced volume for quiet attacks. The sound after it must have a repeating waveform or a strong frequency shared across two short windows. A repeated chord can produce several strums. |
+| Guitar | The QM onset detector checks the stem and a volume-balanced copy for strums. A repeating waveform or a stable frequency band after the attack supplies the initial pitch estimate. On Hard, QM polyphonic transcription can also confirm a strum when a note lasting at least 80 ms begins within 60 ms of the attack. Hard also checks the difference between the stereo channels for panned guitar masked in the mono mix. A new tap needs an attack and pitch evidence on that signal. A pick heard on both passes counts once. |
 | Vocals | Voiced pYIN pitch frames form a phrase. A break in voicing or a sustained dip and return in level can begin a new syllable. Pitch wobble alone keeps the hold intact. Hard also listens for distinct attacks followed by a settled sung pitch and either a fresh rise in volume or a pitch step of at least two semitones. These extra taps fit around established holds. |
 | Drums | A rapid rise above the recent amplitude and noise floor identifies a candidate hit. The drum classifier assigns its lane, and the chart uses its detected attack time. |
 
@@ -88,7 +88,7 @@ In `charts/validation.json`, each instrument's `recovery.added` gives additions 
 
 - Bun 1.3.12 for the verified local build
 - `ffmpeg`
-- `sonic-annotator` with BeatRoot, Aubio onset, pYIN, and QM Onset Detector Vamp plugins
+- `sonic-annotator` with BeatRoot, Aubio onset, pYIN, and the QM Onset Detector and Polyphonic Transcription Vamp plugins
 - Docker when using `--song`; the command runs `beveradb/audio-separator`
 
 Install and verify the package itself with:

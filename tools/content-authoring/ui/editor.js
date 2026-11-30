@@ -290,7 +290,7 @@ async function init() {
 		const comparison = comparisonNotes();
 		$("chartCount").textContent = comparison === null
 			? chart().length + " notes · " + difficulty
-			: chart().length + " draft · " + comparison.length + " " + ($("overlay").value === "prior" ? "previous" : "suggested") + " · " + difficulty;
+			: chart().length + " draft · " + comparison.length + " " + ($("overlay").value === "prior" ? "previous" : "suggested") + " (pink outlines) · " + difficulty;
 		$("delete").disabled = $("update").disabled = !selected;
 		$("noteTime").disabled =
 			$("hold").disabled =
@@ -833,6 +833,11 @@ async function init() {
 	if (query.has("at") && Number.isFinite(at) && at >= 0 && at < duration) seek(at);
 	if (roles.some((r) => r.source === query.get("layer")))
 		source = query.get("layer");
+	const requestedDifficulty = query.get("difficulty");
+	if (roles.find((r) => r.source === source)?.difficulties.includes(requestedDifficulty)) {
+		difficulty = requestedDifficulty;
+		$("difficulty").value = difficulty;
+	}
 	if (
 		query.has("passage") &&
 		Number.isInteger(audition) &&

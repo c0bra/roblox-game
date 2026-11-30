@@ -88,8 +88,8 @@ function chordRegister(samples: Float32Array): number {
 export function guitarAttacks(
   onsets: readonly number[],
   pcm: Float32Array,
+  active = activeSpans(pcm),
 ): InstrumentRecovery {
-  const active = activeSpans(pcm);
   const events = onsets.flatMap((time) => {
     const span = active.find((s) => s.start <= time && time < s.end);
     if (!span) return [];

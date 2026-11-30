@@ -3,8 +3,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { analyzeLowBass } from "./bass-recovery";
 import type { Instrument } from "./chart-format";
+import { guitarAccents } from "./guitar-accents";
 import { guitarAttacks, vocalPhrases } from "./instrument-recovery";
 import type { ProcessRunner } from "./process-runner";
+import { activeSpans } from "./stem-activity";
 import type { BassRecovery, InstrumentRecovery, RawChartEvent } from "./types";
 import { vocalAccents } from "./vocal-accents";
 
@@ -65,19 +67,44 @@ const melodicEvents = (
       : [];
   });
 
+const onsetPlugin = "vamp:qm-vamp-plugins:qm-onsetdetector:onsets";
+const polyphonicPlugin = "vamp:qm-vamp-plugins:qm-transcription:transcription";
+const detectOnsets = async (file: string, runner: ProcessRunner) =>
+  (await sonicCsv(runner, onsetPlugin, file)).flatMap(([time]) =>
+    time === undefined ? [] : [time],
+  );
+
+async function readMonoPcm(
+  file: string,
+  runner: ProcessRunner,
+  filter?: string,
+) {
+  const { FFMPEG = "ffmpeg" } = process.env;
+  return new Float32Array(
+    await runner.bytes([
+      FFMPEG,
+      "-v",
+      "error",
+      "-nostdin",
+      "-i",
+      file,
+      "-ac",
+      "1",
+      ...(filter ? ["-af", filter] : []),
+      "-ar",
+      "8000",
+      "-f",
+      "f32le",
+      "pipe:1",
+    ]),
+  );
+}
+
 async function instrumentOnsets(
   audio: string,
   runner: ProcessRunner,
 ): Promise<number[]> {
   const { FFMPEG = "ffmpeg" } = process.env;
-  const detect = async (file: string) =>
-    (
-      await sonicCsv(
-        runner,
-        "vamp:qm-vamp-plugins:qm-onsetdetector:onsets",
-        file,
-      )
-    ).flatMap((row) => (row[0] === undefined ? [] : [row[0]]));
   const directory = await mkdtemp(join(tmpdir(), "chart-strums-"));
   try {
     const wav = join(directory, "levelled.wav");
@@ -97,8 +124,8 @@ async function instrumentOnsets(
       wav,
     ]);
     const [original, levelled] = await Promise.all([
-      detect(audio),
-      detect(wav),
+      detectOnsets(audio, runner),
+      detectOnsets(wav, runner),
     ]);
     // Keep the original attack when both passes hear the same strum.
     let index = 0;
@@ -114,31 +141,48 @@ async function instrumentOnsets(
   }
 }
 
+// A panned guitar can be masked when both channels are mixed to mono.
+// Transcribe the stereo difference on the same source clock.
+async function sideGuitarAttacks(audio: string, runner: ProcessRunner) {
+  const directory = await mkdtemp(join(tmpdir(), "chart-guitar-"));
+  try {
+    const side = join(directory, "side.wav");
+    const { FFMPEG: ffmpeg = "ffmpeg" } = process.env;
+    await runner.text([
+      ffmpeg,
+      "-v",
+      "error",
+      "-nostdin",
+      "-i",
+      audio,
+      "-af",
+      "aformat=channel_layouts=stereo,pan=mono|c0=0.5*c0-0.5*c1,highpass=f=140,lowpass=f=4200",
+      "-ar",
+      "44100",
+      side,
+    ]);
+    const pcm = await readMonoPcm(side, runner);
+    const active = activeSpans(pcm);
+    if (!active.length) return [];
+    const [picks, pitches] = await Promise.all([
+      detectOnsets(side, runner),
+      sonicCsv(runner, polyphonicPlugin, side),
+    ]);
+    const confirmed = guitarAttacks(picks, pcm, active);
+    const polyphonic = guitarAccents(picks, pitches, active);
+    const byTime = new Map(
+      [...polyphonic, ...confirmed.events].map((e) => [e.time, e]),
+    );
+    return [...byTime.values()].sort((a, b) => a.time - b.time);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
 export const analyzeSong = async (
   stems: Record<Instrument, string>,
   runner: ProcessRunner,
 ): Promise<SongAnalysis> => {
-  const { FFMPEG = "ffmpeg" } = process.env;
-  const band = async (file: string, filter: string) =>
-    new Float32Array(
-      await runner.bytes([
-        FFMPEG,
-        "-v",
-        "error",
-        "-nostdin",
-        "-i",
-        file,
-        "-ac",
-        "1",
-        "-af",
-        filter,
-        "-ar",
-        "8000",
-        "-f",
-        "f32le",
-        "pipe:1",
-      ]),
-    );
   const [
     beats,
     vocals,
@@ -147,6 +191,8 @@ export const analyzeSong = async (
     bassRecovery,
     strums,
     guitarPcm,
+    guitarTranscription,
+    sideAttacks,
     voiceTrack,
     voicePcm,
     vocalOnsets,
@@ -163,15 +209,36 @@ export const analyzeSong = async (
       (file) => instrumentOnsets(file, runner),
     ),
     instrumentOnsets(stems.guitar, runner),
-    band(stems.guitar, "highpass=f=70,lowpass=f=3000"),
+    readMonoPcm(stems.guitar, runner, "highpass=f=70,lowpass=f=3000"),
+    sonicCsv(runner, polyphonicPlugin, stems.guitar),
+    sideGuitarAttacks(stems.guitar, runner),
     sonicCsv(runner, "vamp:pyin:pyin:smoothedpitchtrack", stems.vocals),
-    band(stems.vocals, "highpass=f=75,lowpass=f=3500"),
+    readMonoPcm(stems.vocals, runner, "highpass=f=75,lowpass=f=3500"),
     instrumentOnsets(stems.vocals, runner),
   ]);
+  const guitarRecovery = guitarAttacks(strums, guitarPcm);
+  const guitarNotes = melodicEvents(guitar);
+  const hardAccents = guitarAccents(
+    strums,
+    guitarTranscription,
+    guitarRecovery.active,
+  );
+  const established = [...guitarNotes, ...guitarRecovery.events, ...hardAccents]
+    .map((e) => e.time)
+    .sort((a, b) => a - b);
+  let index = 0;
+  for (const attack of sideAttacks) {
+    while ((established[index] ?? Infinity) < attack.time - 0.06) index++;
+    if ((established[index] ?? Infinity) > attack.time + 0.06)
+      hardAccents.push(attack);
+  }
   return {
     recovery: {
       bass: bassRecovery,
-      guitar: guitarAttacks(strums, guitarPcm),
+      guitar: {
+        ...guitarRecovery,
+        hardAccents,
+      },
       vocals: {
         ...vocalPhrases(voiceTrack, voicePcm),
         hardAccents: vocalAccents(vocalOnsets, voiceTrack, voicePcm),
@@ -180,7 +247,7 @@ export const analyzeSong = async (
     bassRecovery,
     beatTimes: beats.flatMap((row) => (row[0] === undefined ? [] : [row[0]])),
     vocals: melodicEvents(vocals),
-    guitar: melodicEvents(guitar),
+    guitar: guitarNotes,
     bass: melodicEvents(bass),
   };
 };

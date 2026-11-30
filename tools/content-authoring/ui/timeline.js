@@ -72,6 +72,8 @@ export function pianoRoll(
 		row = (h - top) / 3;
 	const x = (t) => margin + ((t - first) / span) * (w - margin);
 	const posX = (px) => first + Math.max(0, (px - margin) / (w - margin)) * span;
+	const headWidth = Math.max(2, Math.min(6, Math.round((0.05 / span) * (w - margin))));
+	const outline = headWidth >= 4 ? 2 : 1;
 	if (loop)
 		rect(ctx, "#223028", x(range[0]), top, x(range[1]) - x(range[0]), h - top);
 	ctx.font = "11px ui-monospace, monospace";
@@ -80,7 +82,8 @@ export function pianoRoll(
 	for (let t = Math.ceil(first / step) * step; t <= last; t += step) {
 		rect(ctx, "#344039", x(t), top, 1, h - top);
 		ctx.fillStyle = "#aeb8ad";
-		ctx.fillText(clock(t), x(t) + 3, 14);
+		const label = clock(t), left = x(t) + 3;
+		if (left + ctx.measureText(label).width <= w) ctx.fillText(label, left, 14);
 	}
 	for (const b of beats) {
 		const s = b / 1e6;
@@ -122,16 +125,16 @@ export function pianoRoll(
 			);
 		}
 	for (const n of suggested) {
-		const t = n.timeUs / 1e6;
-		if (t < first || t > last) continue;
-		rect(
-			ctx,
-			"#dfb0df",
-			x(t),
-			top + (n.lane + 0.5) * row + 8,
-			Math.max(3, (n.durationUs / 1e6 / span) * (w - margin)),
-			2,
-		);
+		const start = n.timeUs / 1e6, end = start + n.durationUs / 1e6;
+		if (end < first || start > last) continue;
+		const left = Math.max(margin, x(start)), cy = top + (n.lane + 0.5) * row;
+		if (n.durationUs > 0)
+			rect(ctx, "#dfb0df", left, cy + 5, Math.min(w, x(end)) - left, 2);
+		if (start >= first) {
+			ctx.strokeStyle = "#dfb0df";
+			ctx.lineWidth = outline;
+			ctx.strokeRect(left - outline, cy - 10, headWidth + 2 * outline, 20);
+		}
 	}
 	const hits = [];
 	for (let i = 0; i < 3; i++) {
@@ -144,12 +147,12 @@ export function pianoRoll(
 			end = start + n.durationUs / 1e6;
 		if (end < first || start > last) continue;
 		const left = Math.max(margin, x(start)),
-			right = Math.min(w, Math.max(left + 6, x(end)));
+			right = Math.min(w, Math.max(left + headWidth, x(end)));
 		const cy = top + (n.lane + 0.5) * row;
 		const color =
 			n === selected ? "#ffcc78" : ["#b4ef9e", "#8cc9c5", "#c4b3ea"][n.lane];
-		rect(ctx, color, left, cy - 2, Math.max(3, right - left), 5);
-		rect(ctx, color, left, cy - 7, Math.min(6, Math.max(3, right - left)), 15);
+		rect(ctx, color, left, cy - 2, right - left, 5);
+		rect(ctx, color, left, cy - 7, Math.min(headWidth, right - left), 15);
 		hits.push({ n, left, right, cy });
 	}
 	rect(ctx, "#ffcc78", Math.min(w - 2, x(time)), 0, 2, h);
