@@ -2,9 +2,10 @@ import { expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Conflict, digest, DraftStore, validated, type Draft } from "./draft";
+import { Conflict, digest, DraftStore, validated } from "./draft";
+import { withChartLineage } from "./lineage";
 import { activity, findings } from "./ui/review.js";
-const baseline: Draft = {
+const baselineInput = {
 	version: 1,
 	sourceRevision: "fixture",
 	notes: "",
@@ -15,6 +16,7 @@ const baseline: Draft = {
 	rests: [],
 	events: [],
 };
+const baseline = validated(baselineInput, baselineInput, 20);
 test("activity accounts for sustained notes in the next beat", () => {
 	const bins = activity(baseline, 20)["piano/Normal"]!;
 	expect(bins.map((b) => [b.noteStarts, b.crossingHold])).toEqual([
@@ -109,7 +111,7 @@ test("a failed processor preserves the last usable suggestion on disk", async ()
 
 test("role workload counts shared beat time once, includes holds, and bounds the untracked outro", async () => {
 	const {roleWorkload} = await import("./ui/review.js");
-	const chart = {"bass/Normal":[{timeUs:1,lane:0,durationUs:7},{timeUs:3,lane:1,durationUs:0},{timeUs:18,lane:0,durationUs:0}]};
+	const chart = withChartLineage({"bass/Normal":[{timeUs:1,lane:0,durationUs:7},{timeUs:3,lane:1,durationUs:0},{timeUs:18,lane:0,durationUs:0}]});
 	expect(roleWorkload(chart,20,[4,8,12])["bass/Normal"]).toEqual({noteCount:3,activeBeatFraction:.6});
 	expect(roleWorkload(chart,20,[])["bass/Normal"]?.activeBeatFraction).toBeNull();
 });

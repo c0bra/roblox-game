@@ -60,9 +60,10 @@ export function fillEmptyWindows(
 			const key = w.role + "/" + label;
 			const startUs = Math.round(w.start * 1e6),
 				endUs = Math.round(w.end * 1e6);
+			const existing = charts[key] ?? [];
 			// A changed source transcription takes precedence, including any hold entering the window.
 			if (
-				charts[key].some(
+				existing.some(
 					(n) =>
 						n.timeUs < endUs &&
 						(n.timeUs >= startUs || n.timeUs + n.durationUs > startUs),
@@ -73,7 +74,7 @@ export function fillEmptyWindows(
 				chartSchema.parse({ ...compiled.charts[d], attacks: [] }),
 				w.start,
 			);
-			charts[key] = [...charts[key], ...added].sort(
+			charts[key] = [...existing, ...added].sort(
 				(a, b) => a.timeUs - b.timeUs || a.lane - b.lane,
 			);
 		}

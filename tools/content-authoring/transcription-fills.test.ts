@@ -24,7 +24,7 @@ test("a fill targets an empty passage and preserves existing attacks and crossin
 		],
 	});
 	fillEmptyWindows(charts, fill, [0, 0.5, 1, 1.5, 2, 2.5], 0.08, 3);
-	expect(charts["bass/Easy"].map((n) => n.timeUs)).toEqual([100000, 1250000]);
+	expect(charts["bass/Easy"]?.map((n) => n.timeUs)).toEqual([100000, 1250000]);
 	expect(charts["bass/Normal"]).toEqual([hold]);
 	expect(charts["bass/Hard"]).toEqual([attack]);
 	expect(charts["guitar/Easy"]).toEqual([]);

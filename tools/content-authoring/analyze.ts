@@ -17,6 +17,7 @@ import { activeGaps } from "../chart-pipeline/src/compile/recovery";
 import { restsSchema } from "./draft";
 import { restRange } from "./ui/edits.js";
 import { importNotes } from "./intake";
+import { withChartLineage } from "./lineage";
 const [mode, bundle, limit] = Bun.argv.slice(2);
 if (!bundle || !limit || !["beats", "charts"].includes(mode ?? ""))
 	throw Error("Invalid analysis request.");
@@ -112,12 +113,17 @@ if (mode === "beats") {
 		const marked = rests.filter(r=>r.source===role);
 		for(const level of ["Easy","Normal","Hard"]) {
 			const key=role+"/"+level;
-			for(const rest of marked) charts[key]=restRange(charts[key],rest.startUs,rest.endUs);
+			for(const rest of marked)
+				charts[key]=restRange(charts[key] ?? [],rest.startUs,rest.endUs);
 		}
-		const covered=charts[role+"/Normal"].map(n=>({start:n.timeUs/1e6,end:(n.timeUs+n.durationUs)/1e6}));
+		const covered=(charts[role+"/Normal"] ?? []).map(n=>({start:n.timeUs/1e6,end:(n.timeUs+n.durationUs)/1e6}));
 		return [role,activeGaps(recovery[role].active,clip,[...covered,...marked.map(r=>({start:r.startUs/1e6,end:r.endUs/1e6}))])];
 	}));
 	console.log(
-		JSON.stringify({ beats: withinSong(analysis.beatTimes), charts, activeGaps: gaps }),
+		JSON.stringify({
+			beats: withinSong(analysis.beatTimes),
+			charts: withChartLineage(charts),
+			activeGaps: gaps,
+		}),
 	);
 }

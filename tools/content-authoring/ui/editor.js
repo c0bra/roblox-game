@@ -4,6 +4,10 @@ import { overview, pianoRoll } from "./timeline.js";
 import { clock, restRange, secondsToUs, upsert } from "./edits.js";
 
 const $ = (id) => document.getElementById(id);
+const identity = (kind) => kind + "." + Array.from(
+	crypto.getRandomValues(new Uint8Array(16)),
+	(byte) => byte.toString(16).padStart(2, "0"),
+).join("");
 async function api(path, body) {
 	const response = await fetch(
 		path,
@@ -520,7 +524,9 @@ async function init() {
 		const [a, b] = validRange();
 		const name = prompt("Name this passage");
 		if (!name?.trim()) return;
+		const existing = draft.passages.find((value) => value.name === name.trim());
 		const p = {
+			id: existing?.id ?? identity("passage"),
 			name: name.trim().slice(0, 100),
 			startUs: secondsToUs(a),
 			endUs: secondsToUs(b),
@@ -539,6 +545,8 @@ async function init() {
 	action("next", () => navigate(1));
 	action("add", () => {
 		const note = {
+			eventId: identity("event"),
+			lineageId: identity("lineage"),
 			timeUs: secondsToUs(player.now()),
 			durationUs: 0,
 			lane: selected?.lane ?? 0,
@@ -553,6 +561,7 @@ async function init() {
 		if (!$("noteTime").value || !$("hold").value)
 			throw Error("Enter a start time and hold length.");
 		const n = {
+			...selected,
 			timeUs: secondsToUs(Number($("noteTime").value)),
 			durationUs: secondsToUs(Number($("hold").value)),
 			lane: Number($("lane").value),
@@ -746,11 +755,7 @@ async function init() {
 			warn = Number($("warning").value);
 		if (!name || !Number.isFinite(warn) || warn < 0)
 			throw Error("Enter an event name and a nonnegative warning.");
-		const id =
-			$("eventList").value ||
-			Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
-				byte.toString(16).padStart(2, "0"),
-			).join("");
+		const id = $("eventList").value || identity("encounter");
 		const e = {
 			id,
 			name,

@@ -5,11 +5,11 @@ import { atomicJson, digest, type Draft } from "./draft";
 
 export type Suggestions = Pick<Draft, "beats" | "charts" | "sourceRevision"> & {
 	chartGrid: number[];
-	activeGaps?: Record<string, {start:number;end:number}[]>;
-	fillRevision?: string;
+	activeGaps?: Record<string, {start:number;end:number}[]> | undefined;
+	fillRevision?: string | undefined;
 };
 export class AnalysisJobs {
-	private child?: ChildProcess;
+	private child: ChildProcess | undefined;
 	private cancelling = false;
 	private fills?: ReturnType<typeof fillsSchema.parse>;
 	private fillRevision?: string;

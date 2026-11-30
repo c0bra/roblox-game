@@ -2,19 +2,33 @@ import { readFile, rename, writeFile, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
 import type { openProject } from "./intake";
+import { passageIdentity, withChartLineage } from "./lineage";
 
 export type Project = Awaited<ReturnType<typeof openProject>>;
 const us = z.int().nonnegative();
+const identity = z.string().min(1).max(300);
 export const noteSchema = z.object({
 	timeUs: us,
 	durationUs: us,
 	lane: z.int().min(0).max(2),
+	eventId: identity.optional(),
+	lineageId: identity.optional(),
+}).superRefine((note, ctx) => {
+	if (!!note.eventId !== !!note.lineageId)
+		ctx.addIssue({
+			code: "custom",
+			message: "Chart lineage requires both event identities",
+		});
 });
 export const passageSchema = z.object({
+	id: identity.optional(),
 	name: z.string().trim().min(1).max(100),
 	startUs: us,
 	endUs: us,
-});
+}).transform((passage) => ({
+	...passage,
+	id: passage.id ?? passageIdentity(passage),
+}));
 export const restsSchema = z.array(z.object({ source: z.string(), startUs: us, endUs: us })).max(2000);
 const draftSchema = z.object({
 	version: z.literal(1),
@@ -40,8 +54,15 @@ const draftSchema = z.object({
 		)
 		.max(2000)
 		.default([]),
-});
+}).transform((draft) => ({
+	...draft,
+	charts: withChartLineage(draft.charts),
+}));
 export type Draft = z.infer<typeof draftSchema>;
+type DraftBaseline = {
+	readonly sourceRevision: string;
+	readonly charts: Readonly<Record<string, readonly unknown[]>>;
+};
 export const digest = (value: unknown) =>
 	new Bun.CryptoHasher("sha256").update(JSON.stringify(value)).digest("hex");
 export function initialDraft(
@@ -49,7 +70,7 @@ export function initialDraft(
 	notes: string,
 	sourceRevision: string,
 ): Draft {
-	return {
+	return draftSchema.parse({
 		version: 1,
 		sourceRevision,
 		notes,
@@ -63,11 +84,11 @@ export function initialDraft(
 				r.charts.map((c) => [`${r.source}/${c.difficulty}`, c.notes]),
 			),
 		),
-	};
+	});
 }
 export function validated(
 	raw: unknown,
-	baseline: Draft,
+	baseline: DraftBaseline,
 	duration: number,
 ): Draft {
 	const draft = draftSchema.parse(raw);
@@ -77,6 +98,7 @@ export function validated(
 		);
 	if (Object.keys(draft.charts).length !== Object.keys(baseline.charts).length)
 		throw Error("Incomplete chart set.");
+	const eventIds = new Set<string>();
 	for (const [id, notes] of Object.entries(draft.charts)) {
 		if (!Object.hasOwn(baseline.charts, id)) throw Error("Unknown chart.");
 		if (
@@ -95,9 +117,27 @@ export function validated(
 			)
 		)
 			throw Error("Two notes occupy the same lane and time.");
+		for (const note of notes) {
+			if (eventIds.has(note.eventId))
+				throw Error("Duplicate chart event identity.");
+			eventIds.add(note.eventId);
+		}
 	}
 	if (draft.passages.some((p) => p.startUs >= p.endUs || p.endUs > duration))
 		throw Error("Invalid passage bounds.");
+	const orderedPassages = draft.passages.toSorted(
+		(left, right) => left.startUs - right.startUs || left.endUs - right.endUs,
+	);
+	if (
+		new Set(draft.passages.map((passage) => passage.id)).size !==
+			draft.passages.length ||
+		orderedPassages.some(
+			(passage, index) =>
+				index > 0 &&
+				(orderedPassages[index - 1]?.endUs ?? 0) > passage.startUs,
+		)
+	)
+		throw Error("Passages cannot overlap or reuse an identity.");
 	const sources = new Set(
 		Object.keys(draft.charts).map((k) => k.split("/")[0]),
 	);

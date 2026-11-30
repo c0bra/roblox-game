@@ -9,6 +9,7 @@ import { AnalysisJobs } from "./jobs";
 import { Conflict, digest, DraftStore, initialDraft, validated } from "./draft";
 import { activity, findings, roleWorkload } from "./ui/review.js";
 import { timelineSchema } from "../chart-pipeline/src/timeline-contract";
+import { runtimeRhythm } from "./runtime-chart";
 
 const arg = Bun.argv[2];
 if (!arg)
@@ -213,6 +214,7 @@ function serveEditor(hostname: string, port: number, prefix = "") {
 								"Draft changed on disk. Reload before exporting.",
 							);
 						const roles = project.roles.filter((r) => r.role);
+						const rhythm = runtimeRhythm(draft);
 						const timelines = Object.fromEntries(
 							["Easy", "Normal", "Hard"].map((d) => [
 								d,
@@ -223,7 +225,7 @@ function serveEditor(hostname: string, port: number, prefix = "") {
 									roles: roles.map((r) => r.role),
 									events: roles.flatMap((r, order) =>
 										(draft.charts[r.source + "/" + d] ?? []).map((n) => ({
-											eventId: [r.source, d, n.timeUs, n.lane].join("."),
+											eventId: n.eventId,
 											timeUs: n.timeUs,
 											globalTieOrder: order * 3 + n.lane,
 											roleId: r.role,
@@ -248,6 +250,7 @@ function serveEditor(hostname: string, port: number, prefix = "") {
 									Passages: draft.passages,
 									Rests: draft.rests,
 									Encounter: draft.events,
+									Rhythm: rhythm,
 								}),
 								{
 									headers: {
@@ -270,6 +273,7 @@ function serveEditor(hostname: string, port: number, prefix = "") {
 								timelines,
 								activity: activity(draft, project.durationUs),
 								workload: roleWorkload(draft.charts, project.durationUs, draft.beats.length ? draft.beats : jobs.result?.beats ?? []),
+								rhythm,
 								findings: findings(draft),
 							},
 							{
@@ -333,14 +337,14 @@ function serveEditor(hostname: string, port: number, prefix = "") {
 	});
 	return server;
 }
-const port = Number(process.env.AUTHORING_PORT ?? 0);
+const port = Number(process.env["AUTHORING_PORT"] ?? 0);
 const servers = [serveEditor("127.0.0.1", port)];
-if (process.env.AUTHORING_WIFI_ADDRESS) {
-	const address = z.ipv4().parse(process.env.AUTHORING_WIFI_ADDRESS);
+if (process.env["AUTHORING_WIFI_ADDRESS"]) {
+	const address = z.ipv4().parse(process.env["AUTHORING_WIFI_ADDRESS"]);
 	const key = z
 		.string()
 		.regex(/^[a-f0-9]{32,}$/)
-		.parse(process.env.AUTHORING_WIFI_KEY);
+		.parse(process.env["AUTHORING_WIFI_KEY"]);
 	if (!/^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)/.test(address))
 		throw Error("Choose a private Wi-Fi address.");
 	servers.push(serveEditor(address, servers[0]!.port ?? port, "/" + key));
