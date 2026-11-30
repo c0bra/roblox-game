@@ -91,3 +91,18 @@ The authoring boundary now assigns every chart note a stable derived-event ident
 The JSON and Studio exports include the same draft Rhythm projection. For every populated chart/passage pair, ordered events divide exactly 1,000 integer contribution units. A real Blackened Crown export contained 4,897 events with 4,897 unique identities. All 15 populated chart/passage budgets summed to 1,000, and the Easy, Normal and Hard timeline projections referenced the exact same 1,256, 1,764 and 1,877 event identities as their charts.
 
 The projection also exposed the remaining authoring gap: the project currently declares only two review passages, leaving 4,589 events outside a passage and nine chart/passage pairs empty. These are draft findings, not silent defaults. Complete the human-approved canonical transcription and full-song passage map before treating the weights as approval-ready.
+
+## T07–T08 · Hard guitar save and passage review · 2026-11-30
+
+The owner accepted the revised [Blackened Crown Hard guitar chart](content/projects/blackened-crown/authoring-draft.json) after auditioning the solo. Its 745 notes include all 451 previously saved notes. The other eleven charts retain their timing, lanes and holds. The editor now has a listening bookmark for the reviewed 2:46–2:54 excerpt.
+
+The current editor reopened draft revision `e37d09e59560`. A fresh analysis reproduced all 5,191 notes and their derived identities across twelve charts. JSON and Studio exports agreed on the charts, difficulty timelines and passage weights. The solo excerpt has 47 Hard guitar notes sharing 1,000 contribution units.
+
+| Reviewed window | Hard guitar starts | Hard drum starts | Hard bass starts | Hard vocal starts |
+|---|---:|---:|---:|---:|
+| Riff, 2:26–2:34 | 31 | 28 | 20 | 12 |
+| Breakdown dropout, 2:40.450–2:42.825 | 0 | 0 | 0 | 8 |
+| Solo excerpt, 2:46–2:54 | 47 | 32 | 29 | 9 |
+| Outro, 3:08.710–end | 30 | 0 | 0 | 0 |
+
+The three instrumental parts also have zero holds crossing into the breakdown dropout. At the outro bookmark, the last vocal hold starts at 3:07.010 and releases at 3:08.972 on every difficulty, 262 ms into the window. The vocal stem falls from −23.9 dBFS RMS in the preceding 260 ms to −35.2 dBFS across the overlap. That release is flagged for listening review. The next authoring task is to map the rest of the song into passages. The three existing review windows leave 4,625 chart notes outside a passage. Clock approval and encounter authoring remain open.
