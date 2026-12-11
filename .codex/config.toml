@@ -9,3 +9,14 @@ env = { COMFY_BIN = "/Users/brianh/.local/share/uv/tools/comfy-mcp/bin/comfy" }
 
 [features.multi_agent_v2]
 max_concurrent_threads_per_session = 16
+
+[mcp_servers.sculta]
+command = "/Users/brianh/.nvm/versions/node/v24.12.0/bin/node"
+cwd = "/Users/brianh/repos/projects/roblox-bands-battle/.sculta/models"
+args = [
+  "--permission",
+  "--allow-fs-read=/Users/brianh/repos/projects/roblox-bands-battle/.sculta/node_modules/sculta-3d",
+  "--allow-fs-read=/Users/brianh/repos/projects/roblox-bands-battle/.sculta/models",
+  "--allow-fs-write=/Users/brianh/repos/projects/roblox-bands-battle/.sculta/models",
+  "/Users/brianh/repos/projects/roblox-bands-battle/.sculta/node_modules/sculta-3d/bin/sculta-mcp.mjs",
+]
