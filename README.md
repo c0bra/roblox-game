@@ -615,7 +615,7 @@ ffmpeg -y -i "1_Blackened Crown(1)_(Drums).mp3" \
 
 ## Asset and model notes
 
-To build a textured, low-poly model from reference images, start with the [reference modeling runbook](docs/REFERENCE_MODELING_RUNBOOK.md). It includes a one-shot prompt and the crystal beetle as a worked example.
+Use the project skill [$build-model-from-references](.codex/skills/build-model-from-references/SKILL.md) with an asset name and a reference PNG folder. For a boss, it covers Sculta modeling, reference texturing, BoneDry rigging, and playback checks for the encounter's animations.
 
 Raw notes in `trello_notes.md` mention these 3D asset experiments:
 

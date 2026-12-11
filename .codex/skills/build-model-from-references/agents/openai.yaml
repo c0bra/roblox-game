@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build Model from References"
+  short_description: "Turn reference images into textured game-ready GLBs"
+  default_prompt: "Use $build-model-from-references to build a textured boss GLB from my reference PNGs, rig it, and animate it for its encounter."
