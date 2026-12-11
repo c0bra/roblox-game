@@ -2,10 +2,14 @@
   "version": 1,
   "title": "Blackened Crown",
   "master": "../../../Blackened Crown - New.mp3",
+  "studioPlaytestMaster": {
+    "assetId": "126246149375532",
+    "sha256": "e907ac5cfe33636831538ecd4f2168f753a9b1009a7706174223091d25480ffd"
+  },
   "legacyBundle": "../../../build/blackened-crown-guitar-outro.xS4bDwKo",
   "passages": [
     { "name": "Breakdown · instrument dropouts and return", "startUs": 155000000, "endUs": 165000000 },
-    { "name": "Guitar outro · review through decay", "startUs": 188710000, "endUs": 199879979 }
+    { "id": "passage:188710000:199879979:Guitar%20outro%20%C2%B7%20review%20through%20decay", "name": "Guitar outro", "startUs": 188710000, "endUs": 199879979 }
   ],
   "layers": [
     { "source": "drums", "role": "drums", "layer": "Drums" },

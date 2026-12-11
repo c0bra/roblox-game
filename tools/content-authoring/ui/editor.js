@@ -69,6 +69,8 @@ async function init() {
 		force = true;
 	let prior = null;
 	let generation = 0;
+	const proposalByChoice = new Map((session.passageProposals ?? []).map(p => ["proposal:" + p.id, p]));
+	const selectedProposal = () => proposalByChoice.get($("passage").value);
 	const layerWaves = new Map();
 	const player = new Transport(duration);
 	let pendingPlay = false;
@@ -179,7 +181,15 @@ async function init() {
 	function passages() {
 		const select = $("passage");
 		select.replaceChildren(new Option("Choose a passage", ""));
-		draft.passages.forEach((p, i) => option(select, p.name, String(i)));
+		const saved = draft.passages.map((p, i) => ({ p, i })).sort((a, b) => a.p.startUs - b.p.startUs);
+		for (const { p, i } of saved) option(select, p.name, String(i));
+		const group = document.createElement("optgroup");
+		group.label = "AI proposals";
+		for (const [value, p] of proposalByChoice) {
+			if (!draft.reviewedPassageProposals?.includes(p.id))
+				group.append(new Option(clock(p.startUs / 1e6) + " · " + p.name, value));
+		}
+		if (group.children.length) select.append(group);
 	}
 	function showActivity() {
 		const [a, b] = range().map(secondsToUs),
@@ -263,6 +273,10 @@ async function init() {
 	}
 	function refresh() {
 		force = true;
+		const proposal = selectedProposal();
+		$("mark").textContent = proposal ? "Confirm proposal…" : "Save passage…";
+		$("dismissProposal").hidden = $("proposalReason").hidden = !proposal;
+		$("proposalReason").textContent = proposal ? "AI proposal · " + proposal.reason : "";
 		$("saved").textContent = saving
 			? "Saving…"
 			: modified
@@ -491,8 +505,7 @@ async function init() {
 	$("zoom").onchange = () => {
 		force = true;
 	};
-	function choosePassage(index) {
-		const p = draft.passages[index];
+	function choosePassage(p) {
 		if (!p) return;
 		$("start").value = p.startUs / 1e6;
 		$("end").value = p.endUs / 1e6;
@@ -501,14 +514,16 @@ async function init() {
 		refresh();
 	}
 	$("passage").onchange = () => {
-		if ($("passage").value !== "") choosePassage(Number($("passage").value));
+		if ($("passage").value !== "")
+			choosePassage(selectedProposal() ?? draft.passages[Number($("passage").value)]);
+		else refresh();
 	};
 	for (const id of ["start", "end"])
 		$(id).onchange = () => {
 			try {
 				const bounds = validRange();
 				if (player.loop) player.setLoop(bounds);
-				$("passage").value = "";
+				if (!selectedProposal()) $("passage").value = "";
 				refresh();
 			} catch (e) {
 				player.setLoop(null);
@@ -522,24 +537,41 @@ async function init() {
 	});
 	action("mark", () => {
 		const [a, b] = validRange();
-		const name = prompt("Name this passage");
+		const proposal = selectedProposal();
+		const name = prompt(proposal ? "Confirm passage name" : "Name this passage", proposal?.name ?? "");
 		if (!name?.trim()) return;
-		const existing = draft.passages.find((value) => value.name === name.trim());
+		const title = name.trim().slice(0, 100);
+		const target = proposal?.replaces;
+		const existing = target
+			? draft.passages.find(p => p.name === target.name && p.startUs === target.startUs && p.endUs === target.endUs)
+			: !proposal ? draft.passages.find(p => p.name === title) : undefined;
+		if (target && !existing) throw Error("The saved excerpt has changed. Review its current bounds before replacing it.");
 		const p = {
 			id: existing?.id ?? identity("passage"),
-			name: name.trim().slice(0, 100),
+			name: title,
 			startUs: secondsToUs(a),
 			endUs: secondsToUs(b),
 		};
+		if (draft.passages.some(other => other !== existing && (other.name === title || (other.startUs < p.endUs && p.startUs < other.endUs))))
+			throw Error("Choose a unique name and a range that fits beside the other passages.");
 		edit(() => {
-			const i = draft.passages.findIndex((v) => v.name === p.name);
+			const i = draft.passages.indexOf(existing);
 			if (i >= 0) draft.passages[i] = p;
 			else draft.passages.push(p);
+			if (proposal) (draft.reviewedPassageProposals ??= []).push(proposal.id);
 		});
 		passages();
 		$("passage").value = String(
 			draft.passages.findIndex((v) => v.name === p.name),
 		);
+		refresh();
+	});
+	action("dismissProposal", () => {
+		const p = selectedProposal();
+		if (!p) return;
+		edit(() => (draft.reviewedPassageProposals ??= []).push(p.id));
+		passages();
+		refresh();
 	});
 	action("prev", () => navigate(-1));
 	action("next", () => navigate(1));
@@ -838,13 +870,22 @@ async function init() {
 		difficulty = requestedDifficulty;
 		$("difficulty").value = difficulty;
 	}
-	if (
+	const requestedProposal = "proposal:" + query.get("proposal");
+	const requestedEvent = draft.events.find(e => e.id === query.get("event"));
+	if (requestedEvent) {
+		$("eventList").value = requestedEvent.id;
+		$("eventList").onchange();
+		seek(Math.max(0, (requestedEvent.startUs - requestedEvent.warningUs) / 1e6));
+	} else if (Array.from($("passage").options).some(o => o.value === requestedProposal)) {
+		$("passage").value = requestedProposal;
+		choosePassage(selectedProposal());
+	} else if (
 		query.has("passage") &&
 		Number.isInteger(audition) &&
 		draft.passages[audition]
 	) {
 		$("passage").value = String(audition);
-		choosePassage(audition);
+		choosePassage(draft.passages[audition]);
 	} else refresh();
 	requestAnimationFrame(draw);
 	checkJob().catch((error) => {

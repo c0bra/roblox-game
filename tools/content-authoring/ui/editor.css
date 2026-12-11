@@ -159,6 +159,12 @@ textarea:focus-visible {
 .passages {
 	padding: 10px 14px;
 }
+.proposal-reason {
+	margin: 0 14px 12px;
+}
+.passages select {
+	max-width: 100%;
+}
 .play {
 	font-weight: 700;
 	min-width: 82px;

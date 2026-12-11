@@ -179,6 +179,12 @@ phrases, Activity Maps, and encounter data.
 - A phrase ending alone never creates a break. Breaks follow actual musical or
   encounter reasons.
 
+AI proposes the first passage map from the song’s arrangement, with a name,
+start time, and end time for each passage. The author listens to the proposed
+transitions and can confirm a passage as suggested, edit it before confirming,
+or discard it. Confirmed passages form the shared map used for scoring and
+encounter planning.
+
 Judgment and combat-intent attribution for crossing holds belong to later Rhythm
 and Combat specifications.
 

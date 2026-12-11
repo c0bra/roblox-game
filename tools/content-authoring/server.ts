@@ -10,6 +10,7 @@ import { Conflict, digest, DraftStore, initialDraft, validated } from "./draft";
 import { activity, findings, roleWorkload } from "./ui/review.js";
 import { timelineSchema } from "../chart-pipeline/src/timeline-contract";
 import { runtimeRhythm } from "./runtime-chart";
+import { readPassageProposals } from "./passage-proposals";
 
 const arg = Bun.argv[2];
 if (!arg)
@@ -65,7 +66,8 @@ async function load(path: string) {
 		sourceRevision,
 	);
 	await jobs.restore();
-	return { project, media, audioHashes, store, jobs };
+	const passageProposals = await readPassageProposals(path, sourceRevision, project.durationUs);
+	return { project, media, audioHashes, store, jobs, passageProposals };
 }
 const cache = new Map<string, ReturnType<typeof load>>();
 function context(path: string) {
@@ -136,7 +138,7 @@ function serveEditor(hostname: string, port: number, prefix = "") {
 						},
 					);
 				}
-				const { project, media, audioHashes, store, jobs } =
+				const { project, media, audioHashes, store, jobs, passageProposals } =
 					await context(path);
 				if (req.method === "GET") {
 					if (route.startsWith("audio/")) {
@@ -190,6 +192,7 @@ function serveEditor(hostname: string, port: number, prefix = "") {
 							draft,
 							revision,
 							projectId: id,
+							passageProposals,
 							projects: prefix ? [id] : [...folders.keys()],
 						});
 					if (route === "prior") return Response.json(await store.previous());

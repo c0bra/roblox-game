@@ -280,6 +280,12 @@ Compact UI repeats the same identified attack, response class, affected player/
 location/route, and countdown. It never invents a safer recommendation than the
 committed geometry supports.
 
+In dense phrases, test the repeated action cue beside the note hit line, where
+the player is already looking. Keep incoming notes and their timing readable.
+When a boss animation deserves the player's attention, try placing it in a
+sparse phrase or an authored rest that gives the player time to look up while
+the music continues. [Blackened Crown playtest observation](IMPLEMENTATION_PROGRESS.md#t08--blackened-crown-encounter-draft--2026-11-30)
+
 Attack presentation distinguishes:
 
 - **Telegraph:** source, shape, target class, response, and validated lead;

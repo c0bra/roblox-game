@@ -36,6 +36,7 @@ const draftSchema = z.object({
 	notes: z.string().max(65536),
 	charts: z.record(z.string(), z.array(noteSchema).max(100000)),
 	passages: z.array(passageSchema).max(1000),
+	reviewedPassageProposals: z.array(z.string().min(1).max(100)).max(1000).optional(),
 	beats: z.array(us).max(100000),
 	rests: restsSchema.default([]),
 	meter: z.int().min(1).max(16).default(4),
