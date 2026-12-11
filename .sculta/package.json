@@ -1,0 +1,7 @@
+{
+  "name": "local-sculta-tools",
+  "private": true,
+  "dependencies": {
+    "sculta-3d": "0.4.6"
+  }
+}
