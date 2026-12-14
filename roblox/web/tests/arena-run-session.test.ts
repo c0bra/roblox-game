@@ -71,6 +71,7 @@ const makeHarness = () => {
     },
   };
   const scene = {
+    resetBossPlayback(): void {},
     paused: [] as boolean[],
     effects: [] as ArenaEffect[],
     updateTimes: [] as number[],

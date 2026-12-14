@@ -20,7 +20,10 @@ export type ArenaRunSessionPorts = {
     "start" | "time" | "pause" | "resume" | "duck" | "accent" | "stop"
   >;
   readonly sound: Pick<ArenaSound, "count" | "playEffect">;
-  readonly scene: Pick<ArenaScene, "update" | "playEffect" | "setPaused">;
+  readonly scene: Pick<
+    ArenaScene,
+    "update" | "playEffect" | "setPaused" | "resetBossPlayback"
+  >;
   readonly view: Pick<
     ArenaView,
     "render" | "announce" | "showPause" | "hidePause" | "showResult"
@@ -58,6 +61,7 @@ export class ArenaRunSession {
     this.stopPlayback();
     this.encounter = encounter;
     this.state = createArenaRun(encounter);
+    this.ports.scene.resetBossPlayback();
     this.pendingContacts = [];
     this.runStatus = "running";
     this.ports.audio.start(0);

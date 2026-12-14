@@ -17,34 +17,10 @@ import {
   anchorPosition,
   buildArenaWorld,
 } from "./arena-world";
+import { BossPlayback } from "./boss-playback";
 import type { ArenaEffect, ArenaRunState } from "./combat";
 import type { ArenaEncounter } from "./encounter";
 import { deriveArenaPresentation } from "./presentation";
-
-type BossSemanticClip =
-  | "intro"
-  | "idle"
-  | "sweep-prepare"
-  | "sweep-impact"
-  | "burst-prepare"
-  | "burst-impact"
-  | "hit"
-  | "opening"
-  | "phase"
-  | "defeat";
-
-const bossClips: Record<BossSemanticClip, string> = {
-  intro: "Wave",
-  idle: "Idle",
-  "sweep-prepare": "No",
-  "sweep-impact": "Weapon",
-  "burst-prepare": "Jump_Idle",
-  "burst-impact": "Punch",
-  hit: "HitReact",
-  opening: "Duck",
-  phase: "Yes",
-  defeat: "Death",
-};
 
 export class ArenaScene {
   private readonly engine: Engine;
@@ -53,11 +29,10 @@ export class ArenaScene {
   private readonly world: ArenaWorld;
   private readonly reducedMotion: boolean;
   private readonly bossAnimations = new Map<string, AnimationGroup>();
-  private currentBossClip = "";
+  private playback: BossPlayback | undefined;
   private actionUntil = 0;
   private action: "perform" | "hit" | "idle" = "idle";
   private cameraImpulseUntil = 0;
-  private loaded = false;
   private disposed = false;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -144,13 +119,8 @@ export class ArenaScene {
     for (const group of result.animationGroups) {
       this.bossAnimations.set(group.name, group);
     }
-    for (const required of Object.values(bossClips)) {
-      if (!this.bossAnimations.has(required)) {
-        throw new Error(`Arena boss is missing animation ${required}`);
-      }
-    }
-    this.loaded = true;
-    this.playBoss("intro", false);
+    this.playback = new BossPlayback(this.bossAnimations);
+    this.playback.intro();
     onProgress(100, "Arena ready");
   }
 
@@ -166,18 +136,7 @@ export class ArenaScene {
         ? 1
         : 1 + (1 - presentation.beat.progress) * (pulse - 1),
     );
-    const attack = presentation.activeAttack;
-    if (!attack) {
-      this.playBoss("idle", true);
-    } else if (attack.phase === "prepare") {
-      this.playBoss(`${attack.type}-prepare`, true);
-    } else if (attack.phase === "impact") {
-      this.playBoss(`${attack.type}-impact`, false);
-    } else {
-      this.playBoss("opening", false);
-    }
-    if (state.phase === "victory") this.playBoss("defeat", false);
-    if (state.phase === "failed-resolve") this.playBoss("phase", false);
+    this.playback?.update(state.phase, presentation.activeAttack, time);
     this.updateCamera(time);
   }
 
@@ -186,7 +145,7 @@ export class ArenaScene {
       case "perform-contact":
         this.action = "perform";
         this.actionUntil = songTime + 0.22;
-        this.playBoss("hit", false);
+        this.playback?.contact();
         break;
       case "boss-impact":
         this.action = effect.avoided ? "idle" : "hit";
@@ -194,8 +153,6 @@ export class ArenaScene {
         if (!this.reducedMotion) this.cameraImpulseUntil = songTime + 0.18;
         break;
       case "outcome":
-        if (effect.outcome === "victory") this.playBoss("defeat", false);
-        break;
       case "input-ack":
       case "perform-flub":
       case "phrase-miss":
@@ -207,6 +164,10 @@ export class ArenaScene {
       case "boss-opening":
         break;
     }
+  }
+
+  resetBossPlayback(): void {
+    this.playback?.reset();
   }
 
   resize(): void {
@@ -223,17 +184,6 @@ export class ArenaScene {
     if (this.disposed) return;
     this.disposed = true;
     this.engine.dispose();
-  }
-
-  private playBoss(semantic: BossSemanticClip, loop: boolean): void {
-    if (!this.loaded) return;
-    const source = bossClips[semantic];
-    if (this.currentBossClip === source) return;
-    for (const animation of this.bossAnimations.values()) animation.stop();
-    this.bossAnimations
-      .get(source)
-      ?.start(loop, 1, undefined, undefined, false);
-    this.currentBossClip = source;
   }
 
   private positionPerformer(state: ArenaRunState, time: number): void {
