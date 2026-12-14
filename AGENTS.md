@@ -41,6 +41,7 @@ roblox-bands-battle/
 | Blackened Crown workflow | `audio/Blackened Crown/README.md` | ffmpeg + shell-script commands |
 | Blackened Crown drum MIDI | `audio/Blackened Crown/stems_to_midi.py` | Smaller sibling script, root-covered |
 | Legacy Blender experiments | `models/` | Source `.blend` files plus PNG/MP4 previews |
+| Generate 3D asset reference images | [$generate-3d-asset-references](.codex/skills/generate-3d-asset-references/SKILL.md) | Single-view PNGs with matching front, back, and side views for reconstruction |
 | Model from reference images | [$build-model-from-references](.codex/skills/build-model-from-references/SKILL.md) | Sculta geometry, reference textures, BoneDry rigging, and encounter-specific clips in one GLB |
 | Browser gameplay demo | `roblox/web/` | Bun/Vite TypeScript app with Classic and opt-in Arena V2 modes |
 | Arena V2 runtime assets | `roblox/assets/arena_v2/` | Browser-ready models, manifests, provenance, and license evidence |

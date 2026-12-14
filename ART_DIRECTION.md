@@ -46,9 +46,9 @@ The result must feel native to Bands Battle: dark supernatural K-pop spectacle, 
 
 ## 4. Visual pillars
 
-### 4.1 Stylised, not toy-like
+### 4.1 Grounded stylised 3D
 
-Use simplified anatomy, broad sculpted planes, clean curves, intentional edges, and controlled exaggeration. Forms should feel designed and substantial. Avoid chibi proportions, plastic toy surfaces, black cartoon outlines, flat 2D cel-animation appearance, and default Roblox-avatar styling.
+Stylise the silhouette and the proportions that express the subject's role. Ground the rest in anatomy, construction, and material behavior. Preserve believable joint sizes, varied edge profiles, visible layer thickness, and local changes in surface color and roughness. A plate can have a broad face, a narrow exposed rim, and a thicker reinforced joint. Avoid mascot proportions, inflated bevels, molded plastic surfaces, black contour lines, and flat cel shading.
 
 ### 4.2 Dark, not muddy
 
@@ -65,6 +65,13 @@ A character, instrument, prop, or attack must communicate its role before textur
 ### 4.5 Music becomes physical
 
 Performance energy travels through instruments, bodies, the stage, and the boss. Beat pulses, the signature light line, stage responses, and attack timing should make sound feel physically connected to the world.
+
+### Applying the pillars across the game
+
+- **Shape and weight.** Build world assets from broad, readable volumes with convincing support and attachment. Feet carry the body, plates follow the forms they cover, and constructed pieces have thickness and visible joins. Use exaggerated proportions to express scale and personality.
+- **Light and materials.** Let light fall continuously across curved forms and deepen where parts meet. Give each material a recognizable response. At close range, show how age, wear, and construction change the surface. A smooth surface can still have uneven color, varied edge wear, and richer values at the seams. At gameplay scale, the silhouette and major material groups should still read clearly.
+- **Color and effects.** Build each scene from a few large value groups. Give local materials their own colors inside that hierarchy. Reserve emissive accents for a source the player can identify, such as a crystal core, instrument, stage fixture, or active effect. Use the color meanings in [section 10](#10-color-system).
+- **UI and marketing.** UI shares the game's shape families, value hierarchy, and color meanings through clean, flat graphics and legible states. Marketing can use more dramatic lighting and staging while preserving the in-game designs and material character.
 
 ## 5. World identity
 
@@ -115,6 +122,12 @@ Bosses should feel singular, huge, and stage-worthy rather than merely ugly.
 - Keep at least two attack silhouettes mechanically distinct: for example, a wide lateral preparation versus a compact centered charge.
 - Use violet corruption as an identifying energy family, supported by shape and motion so hue is never the only signal.
 - Avoid gore, realistic body horror, indistinct smoke anatomy, and a uniformly spiky silhouette.
+
+Apply the same sculpted volume, distinct materials, and selective detail to every boss, whether it is organic, armored, or constructed. Show how its signature feature joins the main body. A creature can carry folds around joints and growths, while an idol or relic can use layer thickness, broad bevels, and wear around joins.
+
+For generated boss references, apply the written rules through the [shared character prompt](prompts/nano_banana_character_image.md). Take proportions, materials, and silhouette from the current boss brief. Review the result for believable weight, varied edge profiles, and materials that remain distinct under neutral light.
+
+The [Nano Banana swamp behemoth](assets/3d_gen/swamp-behemoth/front.jpg) is an example for visual review. Its legs carry the body convincingly, its pipe growths have visible roots, and the bronze, bone, and skin each respond differently to light.
 
 ### Instruments and performance props
 

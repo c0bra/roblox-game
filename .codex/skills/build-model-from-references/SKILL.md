@@ -11,17 +11,43 @@ Start with the requested asset and its reference folder. Deliver a self-containe
 
 Make a labeled contact sheet. Determine each view from landmarks such as eyes, seams, or feet. In the beetle set, the image labeled “right” supplied frontal abdomen detail while “left” showed the flank. Record the source paths, dimensions in meters, front and up axes, ground contacts, and any details inferred from missing views. Use geometry for features that affect the silhouette or move independently. Reserve grooves, paint, and mottling for the texture. For Arena assets, check the camera and asset budgets. [Beetle PNGs](../../../assets/3d_gen/beetles) · [Art direction](../../../ART_DIRECTION.md) · [Arena production contract](../../../roblox/web/DESIGN.md#9-arena-v2-production-contract)
 
-Choose the motion set **before placing joints or trimming faces**. Honor the requested clips and any names the runtime already consumes. Otherwise derive the signature attack from the boss's anatomy, arena, and what the player can see over cover. A hanging bell might need a suspension pivot for a sweeping attack. Consider a looping `Idle`, a quick `HitReact`, and a settling `Death` only where the encounter uses those states. A boss that retreats might need an exit instead. Record a visible action and playback mode for each chosen state. [Example state mapping](../../../roblox/web/DESIGN.md#selected-boss-and-animation-semantics)
+Choose the motion set **before placing joints or trimming faces**. Honor the requested clips and any names the runtime already consumes. Otherwise derive the signature attack from the boss's anatomy, arena, and what the player can see over cover. A hanging bell might need a suspension pivot for a sweeping attack. Consider a looping `Idle`, a quick `HitReact_01`, and a settling `Death` only where the encounter uses those states. A boss that retreats might need an exit instead. Record a visible action and playback mode for each chosen state. [Example state mapping](../../../roblox/web/DESIGN.md#selected-boss-and-animation-semantics)
+
+### Name animation clips
+
+Use PascalCase for a gameplay action. A unique action keeps its name, such as `Idle`, `Death`, or `IdolsEdict`. Give interchangeable takes of the same action a numbered suffix starting at `_01`, padded to at least two digits. Name the first ordinary hit `HitReact_01` even when it ships alone. Add `HitReact_02` for the second take and keep existing numbers stable when adding more.
+
+Both takes map to the same gameplay event, `hit`. Put pose descriptions such as “catch step” and “shoulder guard” in the clip notes and preview captions. Use a descriptive family such as `HitReact_Front_01` only when gameplay explicitly selects for that condition. Arena cycles ordinary numbered hits in numeric order and accepts bare `HitReact` as a fallback for older models.
+
+Match the case and suffix across the Blender rig action, NLA track, exported GLB clip, and state-to-clip mapping. Use the same NLA track name for accompanying attachments and shape keys. Verify the names in the reimported GLB and trigger consecutive hits to check selection and wraparound.
+
+## Choose the delivery paths
+
+For a new or revised Arena V2 model, use its existing asset ID or choose a lowercase, hyphenated ID such as `crownless-idol`. Store the following files under `roblox/assets/arena_v2/`. [Arena asset workspace](../../../roblox/assets/arena_v2/README.md)
+
+| Path under the workspace | Contents |
+| --- | --- |
+| `source/<asset-id>/` | Editable Blender file, Sculta and BoneDry recipes, rebuild scripts and instructions, and applicable license evidence |
+| `texture/<asset-id>/` | Editable texture sources and lossless atlas |
+| `preview/<asset-id>/` | Selected stills, contact sheets, and motion previews |
+| `output/<asset-id>.glb` | Finished self-contained GLB |
+| `manifests/<asset-id>.json` | Origin, redistribution permissions, source and preview paths, export path and SHA-256, and any gameplay-to-clip mapping |
+
+Use the [asset manifest template](../../../roblox/assets/arena_v2/manifests/asset-origin.template.json) and record the actual rights for the asset and its references. Follow the workspace rules for restricted sources. Link existing reference images from the rebuild instructions. For assets outside Arena V2, follow the owning project's source and export layout.
 
 ## Build the Sculta solids
 
-Check `.sculta/node_modules/.bin/sculta --version`. This project pins Sculta 0.4.6. If the local installation is missing, restore it from the project lockfile with `npm ci --prefix .sculta --ignore-scripts`. Save the meter-scale recipe in `.sculta/models/<slug>.sculta`. Give parts stable names and reuse source meshes for repeated shapes. With Sculta MCP, evaluate the saved source with `strict: true` and export with `scene: true`. Its project-relative export directory is `.sculta/models/`. For the CLI, set `slug` to the asset's file stem and run:
+Check `.sculta/node_modules/.bin/sculta --version`. This project pins Sculta 0.4.6. If the local installation is missing, restore it from the project lockfile with `npm ci --prefix .sculta --ignore-scripts`. Save the meter-scale recipe in the asset’s source folder. Give parts stable names and reuse source meshes for repeated shapes. With Sculta MCP, evaluate the saved source with `strict: true` and export with `scene: true`. Its default export directory, `.sculta/models/`, is a staging area for reproducible solids, blockouts, and trial exports. For the CLI, set `slug` to the Arena asset ID and run the following from the repository root. Adapt the source and delivery paths for other projects.
 
 ```sh
-model_dir=.sculta/models
+arena_dir=roblox/assets/arena_v2
+source_dir="$arena_dir/source/$slug"
+final_glb="$arena_dir/output/$slug.glb"
+stage_dir=".sculta/models/$slug"
+mkdir -p "$stage_dir"
 .sculta/node_modules/.bin/sculta eval --strict --scene \
-  --out "$model_dir/${slug}_solids.glb" --render "$model_dir/${slug}_blockout.png" \
-  "$model_dir/$slug.sculta"
+  --out "$stage_dir/${slug}_solids.glb" --render "$stage_dir/${slug}_blockout.png" \
+  "$source_dir/$slug.sculta"
 ```
 
 - Block out the silhouette at gameplay distance. Use coarse profiles, adding rings where they change the outline or support deformation. Shape flush armor directly into the shell cross-section. A separate plate needs a visible edge and enough thickness to stay clear of its host.
@@ -38,7 +64,7 @@ Measure GLB bytes, stored meshes, mesh instances, and triangles drawn in the def
 
 ```sh
 node .codex/skills/build-model-from-references/scripts/inspect-glb.mjs \
-  "$model_dir/${slug}_solids.glb" "$model_dir/$slug.glb"
+  "$stage_dir/${slug}_solids.glb" "$final_glb"
 ```
 
 ## Texture the cleaned mesh
@@ -54,7 +80,7 @@ Place the body root, parent chains, joint anchors, axes, and limits against the 
 ```sh
 rig_stage=$(mktemp -d)
 "${BONEDRY_BIN:-bonedry}" eval --strict --deny-warnings \
-  --out "$rig_stage/rig.mjcf" "$model_dir/${slug}_rig.bd"
+  --out "$rig_stage/rig.mjcf" "$source_dir/${slug}_rig.bd"
 ```
 
 Adapt the Blender binding script to the new anatomy. Read parent transforms, local anchors, axes, limits, and angle units from the MJCF. Accumulate transforms into armature space and test a positive bend on both mirrored sides. Preserve rest transforms and the packed atlas. Bind rigid pieces to one bone at weight 1.0 and use normalized blend weights for flexible regions. Check that every deforming vertex has weights. [Beetle binding script](../../../.sculta/models/rig_crystal_beetle.py)
@@ -75,4 +101,10 @@ Put skeleton actions and matching attachment or shape-key actions on identically
 - Read back skin joint counts, joint and weight attributes, clip names, and durations. Play every exported clip individually. Scrub the authored contacts and recoveries, interrupt charged attacks, loop cyclic clips, and inspect terminal poses. Compare attachment and morph motion to the source at those frames. A named clip can survive export with a flattened cue track.
 - Deliver the GLB, editable model and texture sources, rig recipe and binding steps where applicable, and the rebuild command or recipe. Show front and side renders and a labeled gameplay-distance playback preview for each clip, with representative cover where relevant. Report scale, inferred details, asset costs, tested joint ranges, and state-to-clip mapping with playback modes and attack offsets. Use the same camera and lighting for before/after revisions.
 
-The crystal beetle is a worked example. Its static export kept 3,580 scene triangles while restoring sharing cut its GLB from 155,480 to 145,340 bytes. Its combat export used 19 bones and three attached crown spikes. Its own clip set was `Idle`, `Stomp`, `HitReact`, and `Death`. Its stomp committed at 1.75 s, landed at 2.21 s, and entered recovery at 2.58 s. [Sculta source](../../../.sculta/models/crystal_beetle_low.sculta) · [Combat GLB](../../../.sculta/models/crystal_beetle_combat.glb) · [Editable actions](../../../.sculta/models/crystal_beetle_combat.blend) · [Exported clip preview](../../../.sculta/models/crystal_beetle_combat_preview.mp4)
+### Complete Arena delivery
+
+Export the finished GLB directly to `output/<asset-id>.glb`, or move the reviewed export there if the tool writes to staging. When revising a model that lives in `.sculta/models/`, move its maintained files to the paths above and update rebuild scripts, Blender file references, and documentation together. Run the rebuild from the documented source path using a fresh staging directory, inspect the delivered GLB, and record its SHA-256 in the manifest. Keep reproducible solids and trial exports in staging.
+
+When integrating the asset into the browser and the manifest permits browser delivery, copy the finished GLB to `roblox/web/public/assets/arena/models/<asset-id>.glb`. Verify that its SHA-256 matches the delivered file and that the runtime loads it. At handoff, link the canonical files and use `git ls-files -- <paths>` and `git status --short --untracked-files=all -- <paths>` to distinguish tracked deliverables from new files that still need adding. Check any missing path with `git check-ignore -v -- <path>`.
+
+The crystal beetle is a legacy worked example. Its static export kept 3,580 scene triangles while restoring sharing cut its GLB from 155,480 to 145,340 bytes. Its combat export used 19 bones and three attached crown spikes. Its legacy clip set was `Idle`, `Stomp`, `HitReact`, and `Death`. Its stomp committed at 1.75 s, landed at 2.21 s, and entered recovery at 2.58 s. [Sculta source](../../../.sculta/models/crystal_beetle_low.sculta) · [Combat GLB](../../../.sculta/models/crystal_beetle_combat.glb) · [Editable actions](../../../.sculta/models/crystal_beetle_combat.blend) · [Exported clip preview](../../../.sculta/models/crystal_beetle_combat_preview.mp4)

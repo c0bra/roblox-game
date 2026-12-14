@@ -1,6 +1,6 @@
 Generate exactly one single isolated character based on the following description
 
-This image will be used as source material for image-to-3D reconstruction, so prioritize simple, unambiguous physical geometry.
+This image will be used for image-to-3D reconstruction. Make physical volumes, joints, and attachments easy to read. Keep convincing anatomy, construction, and surface treatment in the render.
 
 Show one character only, one instance only, and one view only, 1:1 aspect ratio (square). Do not create duplicates, alternate versions, comparison images, turnaround views, model sheets, character sheets, panels, or side-by-side figures.
 
@@ -8,17 +8,15 @@ Position the character directly in the center of the image. Show the complete ch
 
 Do not use a three-quarter view. Do not rotate the body. Do not rotate the head. Do not tilt the camera. Do not use a dramatic pose, action pose, contrapposto pose, or leaning stance.
 
-Render the character as a polished stylised 3D game character, not a drawing or flat 2D illustration. Aim for the broad visual language of modern stylised adventure and hero-based games such as Fortnite, Overwatch, and The Legend of Zelda: Breath of the Wild, without copying any existing character, costume, or franchise-specific design.
+Render a grounded dark-fantasy 3D character as a finished creature or costume maquette under neutral studio light. A bold silhouette and the character's signature feature carry the exaggeration. Keep the rest of the anatomy proportional to the body, with credible joints, articulated feet or hands, and forms that visibly bear weight. Across a solid curve, use continuous shading with deeper values at occluded joins. Avoid inflated bevels, blocky or oversized hands and feet unless the description calls for them, uniform thickness, molded plastic surfaces, line-art contours, and flat cel shading.
 
-Use a strong, instantly readable silhouette; appealing exaggerated proportions; clean sculpted forms; broad curved surfaces; and crisp, intentional edges. Simplify anatomy and costume construction into large, cohesive shapes while preserving believable weight, balance, and three-dimensional volume. Favor expressive shape language over photorealistic anatomy.
+Use the description for the character's anatomy, palette, and signature feature. Give the design one dominant mass and one signature feature that remain clear at phone size. Fit armor close to the anatomy it covers, with thin rims and thicker load-bearing sections. Show real overlaps and seams where pieces meet. Blend the roots of growths into the body and preserve a clear transition between the two materials. Let similar parts vary subtly in shape and wear where the form calls for it.
 
-Use stylised physically based materials with a softly hand-painted quality: controlled roughness, restrained highlights, subtle color gradients, gentle ambient shading, and selective surface detail. Materials should remain easy to distinguish at a glance, but avoid photorealistic pores, fabric micro-weave, scratches, grime, or noisy procedural texture. A subtle toon-shaded influence is acceptable, but the result must remain visibly sculptural and fully 3D rather than looking like flat cel animation.
+Render materials with believable color variation and roughness. Aged bone and ivory have subtle grain, tonal variation, and wear along exposed rims. Stone can show a chalky edge or a broad fracture. Metal has localized highlights and discoloration around joins. Skin can fold around joints and stretch across load-bearing muscles. Put surface detail where it explains material, age, or construction. Keep any specified glow close to its physical source with enough shading to read the solid forms around it.
 
-The visual tone should be dark fantasy, ominous, supernatural, adventurous, and slightly exaggerated. Keep the design bold and appealing rather than grotesque or horror-realistic. Use a cohesive, controlled color palette with clear value separation between adjacent forms. Avoid chibi proportions, anime facial conventions, childish toy styling, black cartoon outlines, and slapstick or Saturday-morning-cartoon styling.
+Keep the visual tone ominous, supernatural, and adventurous. Take anatomy, proportions, colors, and materials from the description.
 
-Make the design suitable for eventual use in Roblox after 3D conversion, but do not imitate the visual style of Roblox avatars. Use simplified production-friendly geometry, strong proportions, large readable forms, and a distinctive silhouette.
-
-Every major feature must be a solid, clearly defined physical form. Simplify complicated elements. Keep appendages thick enough to reconstruct. Separate limbs and appendages visually so they do not overlap or merge. Avoid tiny details, thin strands, tangled shapes, and deeply overlapping parts.
+Every major feature must be a solid, clearly defined physical form. Keep appendages wide enough to reconstruct and make their contours and attachment points readable. Avoid thin floating strands and tangled or deeply overlapping parts.
 
 Convert supernatural effects into solid sculptural shapes wherever possible. Do not use transparent smoke, wispy fog, glowing particles, floating sparks, energy trails, or partially invisible anatomy.
 
@@ -35,7 +33,7 @@ Exactly one frontal view
 Full character visible
 Centered composition
 Plain white background
-No floor or shadow
+No floor or cast shadow
 No duplicate figures
 No text or labels
 No decorative border
