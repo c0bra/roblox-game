@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Blackened Crown · First dodge</title>
+	<link rel="stylesheet" href="./style.css">
+	<script type="module" src="./play.ts"></script>
+</head>
+<body>
+<main>
+	<header><span>Blackened Crown</span><span>Normal guitar</span></header>
+	<div class="heading"><h1>First dodge</h1><output id="score">0 / 0 notes</output></div>
+	<p class="instructions">Hit <b>Z</b>, <b>X</b>, <b>C</b> as notes reach the line, or tap the matching pads. When the pulse warning appears, press <b>←</b> or tap <b>Move to shelter</b>. The move takes 0.8 seconds.</p>
+	<section class="board" aria-label="Guitar chart and pulse warning">
+		<div class="cue" id="cue" role="status"><strong id="cue-title">Start in the midline</strong><span id="cue-detail">Watch for the pulse warning.</span></div>
+		<div class="highway" id="highway" aria-label="Three lanes of incoming notes">
+			<div class="rail l0"></div><div class="rail l1"></div><div class="rail l2"></div>
+			<div class="strike"></div><output id="grade" aria-hidden="true"></output>
+		</div>
+		<div class="pads" aria-label="Guitar pads">
+			<button class="pad l0" data-lane="0" aria-label="Left guitar pad Z" disabled>Z</button>
+			<button class="pad l1" data-lane="1" aria-label="Middle guitar pad X" disabled>X</button>
+			<button class="pad l2" data-lane="2" aria-label="Right guitar pad C" disabled>C</button>
+		</div>
+	</section>
+	<div class="actions"><button id="start" disabled>Loading music…</button><button id="move" disabled>← Move to shelter</button></div>
+	<p id="result" role="status"></p>
+</main>
+</body>
+</html>
