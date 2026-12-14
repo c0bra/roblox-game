@@ -1,0 +1,51 @@
+{
+  "sourceRevision": "2eda5d881bd74a4e0b132823dea76c3b1115a34e9c12b54547966ce7c4abf1bd",
+  "basis": "AI interpretation of QM Segmenter, Segmentino and Chordino on the decoded master, checked against the detected beat grid, the four stem envelopes and the saved listening windows.",
+  "proposals": [
+    {
+      "id": "bc-v1-opening", "name": "Opening vocal and guitar", "startUs": 0, "endUs": 15910000,
+      "reason": "Keep the lead-in with the opening figure. Listen for the bass to establish a much stronger pulse at the end."
+    },
+    {
+      "id": "bc-v1-verse-1", "name": "Verse 1", "startUs": 15910000, "endUs": 41520000,
+      "reason": "The bass settles under the vocal as the guitar recedes. This chord pattern and vocal-led texture return about 80 seconds later."
+    },
+    {
+      "id": "bc-v1-build-1", "name": "Pre-chorus 1", "startUs": 41520000, "endUs": 57510000,
+      "reason": "The bass drops away while the vocal stays forward. Listen for the drums building into the full-band entrance."
+    },
+    {
+      "id": "bc-v1-chorus-1", "name": "Chorus 1", "startUs": 57510000, "endUs": 79910000,
+      "reason": "Bass and guitar come back together on the downbeat. Both structure detectors group this entrance with its later return near 2:17."
+    },
+    {
+      "id": "bc-v1-break", "name": "Vocal break", "startUs": 79910000, "endUs": 83110000,
+      "reason": "The backing falls away beneath the vocal for about two bars. The next downbeat brings the bass, drums and guitar back."
+    },
+    {
+      "id": "bc-v1-answer", "name": "Guitar response", "startUs": 83110000, "endUs": 95910000,
+      "reason": "The guitar takes the foreground over a steady bass. The voice recedes toward the end, then returns for the next verse."
+    },
+    {
+      "id": "bc-v1-verse-2", "name": "Verse 2", "startUs": 95910000, "endUs": 121510000,
+      "reason": "The vocal returns and the guitar pulls back. Compare with Verse 1: the chord changes recur in the same order."
+    },
+    {
+      "id": "bc-v1-build-2", "name": "Pre-chorus 2", "startUs": 121510000, "endUs": 137510000,
+      "reason": "The bass drops out again. The voice carries the section while the drums gather underneath it, as in the first pre-chorus."
+    },
+    {
+      "id": "bc-v1-chorus-2", "name": "Chorus 2", "startUs": 137510000, "endUs": 155000000,
+      "reason": "The full-band chorus returns. This proposal stops at the saved breakdown bookmark at 2:35; the band continues playing into that bookmark."
+    },
+    {
+      "id": "bc-v1-solo", "name": "Guitar solo", "startUs": 165000000, "endUs": 182310000,
+      "replaces": { "name": "Guitar solo · reviewed excerpt", "startUs": 166000000, "endUs": 174000000 },
+      "reason": "Proposed extension of the saved 2:46–2:54 excerpt. The band re-enters inside the breakdown bookmark; start here at its end, and follow the lead guitar until the vocal comes forward again."
+    },
+    {
+      "id": "bc-v1-vocal-return", "name": "Vocal return over lead guitar", "startUs": 182310000, "endUs": 188710000,
+      "reason": "The vocal rises over the continuing guitar, then trails off across the saved outro boundary. Audition the start to decide where the solo gives way to the closing line."
+    }
+  ]
+}
