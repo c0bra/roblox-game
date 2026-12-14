@@ -1,0 +1,11 @@
+# Downbeat, the Obsidian Golem
+
+Sculpt a squat, immensely wide stone construct around a single enormous ceremonial drumhead. Make the rib cage itself the drum shell. Carry its thick curved walls into the shoulder sockets and stretch a dark crimson membrane across the open front. Fold the hide over the bearing edge and capture it beneath a narrow obsidian hoop. Seat the hoop against stout tension lugs anchored in the shell. Show short radial creases at the clamps, drawing taut into a smooth playing surface with a softly burnished strike patch at its center. Keep the whole circle visible, large enough to identify at phone size.
+
+Nest a low stone head above the rim. Raise exactly three thick stone fins from a ridge across the upper back to form a metronome crown. Stand the tallest fin upright and cant the two shorter fins outward like successive positions of a pendulum. Give each a broad foot that emerges above the shoulders, a blunt tip and a clear strip of white between it and the next fin.
+
+Widen each forearm into a heavy rounded striking fist. Carve the folded fingers into the solid mass and flatten the worn knuckle faces where they deliver crushing rhythmic blows. Leave the wrists and elbow joints visible. Rest both fists beside the hips, with a gap between each fist and the body. Set the short, stout legs apart under the shell, the feet flat and the weight evenly shared. Hold the head, chest and pelvis square to the viewer.
+
+Render the golem as a finished dark-fantasy 3D maquette for image-to-3D reconstruction. Give the matte obsidian broad charcoal planes and a few chipped edges that catch the light. Keep the hide warmer and more supple than the stone. Set small white-gold inlays flush into the tension lugs and let them catch compact, non-emissive highlights.
+
+Show this single figure once in a square 1:1 image. Place the camera level at the figure’s vertical midpoint for a direct frontal view with minimal perspective distortion. Center the complete silhouette with generous pure white margins around fin tips, fists and soles. Use even, neutral front-biased studio lighting with continuous shading across the fists and enough fill to read the dark joints. Omit the floor, base, horizon, cast and contact shadows, reflections, scenery, effects, loose fragments, extra objects, lettering, borders and additional figures or views.

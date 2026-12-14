@@ -1,0 +1,11 @@
+# Cathedral Wyrm
+
+Sculpt a heavy quadrupedal dragon whose barrel chest and vaulted back form the silhouette of a ruined Gothic cathedral. Run a high, stepped ridge of stone along its spine. Bring broad stone ribs down from the ridge in pointed arches that wrap the torso and seat behind the shoulders. Make the arch nearest the neck the widest, so its sloping sides remain visible on either side of the low, level head. Break one corner off the ridge to expose the thickness of the stone.
+
+Root exactly two thick horns in the brow. Sweep them back and slightly outward so their broken spire tips show clear of the ridge in front view. Fit two small, solid wings close to the flanks. Set each wing joint just behind the shoulder and fold its short spars together over a thick pleat of hide. Let the angled fold project a little beyond the ribs, with enough of its hinge showing to trace it back to the body.
+
+Carry the chest on stout forelegs with articulated wrists and broad, planted toes. Set the hind feet slightly wider so their outer toes and loaded hocks are visible behind the forelegs. Keep all four feet flat and the head and torso square to the camera. Bend the powerful tail low around one haunch in a broad curve. Show it emerging past the hip and widening into a blunt, stepped architectural fin clear of the feet.
+
+Stretch supple charcoal hide across the shoulders and gather it in folds at the elbows. Fit overlapping ivory armor plates down the throat and over the limbs, with satin highlights on their worn rims. Give the stone ribs chalky gray faces and darker undersides. Expose a narrow fold of violet hide in a few seams between the ivory plates. Bunch the fold where two plates press together and stretch it smooth where the joint opens.
+
+Render one finished dark-fantasy creature maquette for image-to-3D reconstruction in a single square image. Use a level, direct frontal view at the creature's vertical midpoint with minimal perspective distortion. Center the complete silhouette with generous pure white space beyond the highest horn, outer fin and toes. Use even, neutral front-biased studio light and continuous shading across curved forms. Omit the floor, horizon, base, cast and contact shadows, reflections, scenery, loose fragments, effects, text, borders, extra objects and additional views.

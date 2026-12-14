@@ -1,0 +1,11 @@
+# Choirmother Arachnid
+
+Render one majestic spider boss as a finished, grounded dark-fantasy 3D maquette for image-to-3D reconstruction. Raise a high armored abdomen like a vaulted shell behind a small upright torso. Grow the torso from the front of the spider's chest. Carry the chest ridges upward into its flanks and let the same flexible cuticle fold around the bend. Keep the abdomen visible above and to either side of the torso.
+
+Give the chest exactly eight thick, jointed legs, four per side. Plant the nearest pair close to the body and spread each successive pair wider, with progressively higher knee arches. Show a white gap between neighboring lower legs and give each its own visible foot. Shape the leg roots into stout sockets that carry the weight of the abdomen. Hold the body level in a calm, balanced stance.
+
+Frame one central violet eye with exactly six ivory faceplates. Fan three plates to each side from a common collar on the upper torso. Give each a shallow brow, a cheek plane and a sealed mouth, so six silent singers read at a glance. Leave their brows smooth and eyeless. Show a narrow dark cleft between plates, enough thickness to catch light on their rims, and the collar beneath their roots. Confine a restrained violet glow to the eye under its curved lens.
+
+Fit broad geometric panels of black shell and aged gold metal to the curve of the abdomen. Give the black panels a soft satin highlight, the gold a tighter reflection with muted tarnish at the laps, and the ivory a warm matte face with gently polished edges. Shade curved surfaces continuously and deepen values at their joins. Keep the finish painterly and the creature's bearing elegant and ceremonial.
+
+Center the complete creature in a square 1:1 frame with generous pure white space beyond every foot and the crown of the shell. Use one straight frontal view, with the camera level at the creature's vertical center, minimal perspective distortion, and the torso and eye facing squarely forward. Use even, neutral, front-biased studio light. Omit the floor, horizon, base, cast or contact shadows, background reflections, scenery, webbing, particles and loose objects. Deliver a single isolated figure without text, borders, inset panels or alternate views.

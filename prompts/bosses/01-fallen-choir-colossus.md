@@ -1,0 +1,9 @@
+# The Fallen Choir Colossus
+
+Sculpt a towering humanoid giant from the broad black stone slabs of a ruined temple. Give it the proportions of a cathedral portal come to life. Raise a broken pointed arch from each shoulder, with the outer pier rooted in the upper arm and the surviving curve sweeping inward toward the head. Leave a clear opening under each curve. Fit a smooth, faceless choir mask of polished charcoal stone between the arches. Let a narrow highlight along its brow reveal the convex face.
+
+Seat a solid violet crystal deep in the breastbone. Let three uneven stone lips grip its base while its broad exposed facets catch the light. Run a few white-gold cracks through the surrounding armor along irregular fracture faces, dividing the chest and limbs into large dark regions. Give the old masonry broad chalky planes, softly worn edges and a fresh angular break at one arch tip. Keep the crystal's light close to its facets so the depth of its socket stays visible.
+
+Carry the weight of the chest through a deep pelvis into two pillar-like legs. Step the knee slabs over the shins and widen the ankles into stable stone feet. Give the giant massive hands with articulated knuckles and thick, relaxed fingers. Stand it squarely with weight equal on both feet, arms slightly away from its flanks and daylight between the legs. Keep the head level and shoulders facing forward.
+
+Render one complete dark-fantasy creature maquette for image-to-3D reconstruction. Use a square frame and a direct frontal camera at the figure's vertical midpoint with minimal perspective distortion. Center the entire figure with generous pure white margin beyond both arch tips, hands and feet. Use even, neutral front-biased studio lighting with gentle shading at the stone joins. Omit the floor, pedestal, horizon, cast and contact shadows, reflections, loose rubble, scenery, particles, text, labels, borders and additional views.
